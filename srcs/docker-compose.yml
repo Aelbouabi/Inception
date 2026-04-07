@@ -1,0 +1,57 @@
+services:
+    nginx:
+        image : nginx:10
+        build: ./requirements/nginx/.
+        container_name: nginx
+        depends_on:
+            - wordpress
+        env_file:
+            - .env
+        ports:
+            - '443:443'
+        restart: on-failure
+        volumes:
+            - wordpress:/var/www/html/
+        networks:
+            - inception
+    wordpress:
+        image : wordpress:10
+        build: ./requirements/wordpress/.
+        container_name: wordpress
+        depends_on:
+            - mariadb
+        env_file:
+            - .env
+        restart: on-failure
+        volumes:
+            - wordpress:/var/www/html/
+        networks:
+            - inception
+    mariadb:
+        image : mariadb:10
+        build: ./requirements/mariadb/.
+        container_name: mariadb
+        env_file:
+            - .env
+        restart: on-failure
+        volumes:
+            - db:/var/lib/mysql/
+        networks:
+            - inception
+
+volumes:
+    db:
+        driver: local
+        driver_opts:
+            device : ~/data/db
+            type : none
+            o: bind
+    wordpress:
+        driver: local
+        driver_opts:
+            device: ~/data/wordpress
+            type: none
+            o: bind
+networks:
+    inception:
+        name: inception
